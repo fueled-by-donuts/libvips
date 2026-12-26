@@ -1,0 +1,555 @@
+--- lzw.c.orig
++++ lzw.c
+@@ -11,6 +11,7 @@
+ #include <stdint.h>
+ #include <stdlib.h>
+ #include <stdbool.h>
++#include <string.h>
+ 
+ #include "lzw.h"
+ 
+@@ -24,6 +25,9 @@
+ /** Maximum number of lzw table entries. */
+ #define LZW_TABLE_ENTRY_MAX (1u << LZW_CODE_MAX)
+ 
++/** Number of values held by each lzw table entry. Must be a power of two. */
++#define LZW_CHUNK 8u
++
+ /**
+  * Context for reading LZW data.
+  *
+@@ -48,18 +52,17 @@
+ /**
+  * LZW table entry.
+  *
+- * Records in the table are composed of 1 or more entries.
+- * Entries refer to the entry they extend which can be followed to compose
+- * the complete record.  To compose the record in reverse order, take
+- * the `value` from each entry, and move to the entry it extends.
+- * If the extended entries index is < the current clear_code, then it
+- * is the last entry in the record.
++ * A record is the list of values for a code. It is stored in chunks of
++ * LZW_CHUNK values, starting from its first value. An entry holds the last
++ * chunk, which may be partly filled, and refers to the entry holding the
++ * chunk before that. This lets us copy a chunk at a time, rather than
++ * following a reference for every value.
+  */
+ struct lzw_table_entry {
+-	uint8_t  value;   /**< Last value for record ending at entry. */
+-	uint8_t  first;   /**< First value in entry's entire record. */
++	uint8_t  chunk[LZW_CHUNK]; /**< Last chunk of values in record. */
+ 	uint16_t count;   /**< Count of values in this entry's record. */
+-	uint16_t extends; /**< Offset in table to previous entry. */
++	uint16_t extends; /**< Table offset of entry for previous chunk. */
++	uint32_t first;   /**< First value in entry's entire record. */
+ };
+ 
+ /**
+@@ -69,21 +72,18 @@
+ 	struct lzw_read_ctx input; /**< Input reading context */
+ 
+ 	uint16_t prev_code;       /**< Code read from input previously. */
+-	uint16_t prev_code_first; /**< First value of previous code. */
+-	uint16_t prev_code_count; /**< Total values for previous code. */
+ 
+ 	uint8_t  initial_code_size; /**< Starting LZW code size. */
+ 
+ 	uint8_t  code_size; /**< Current LZW code size. */
+-	uint16_t code_max;  /**< Max code value for current code size. */
+ 
+ 	uint16_t clear_code; /**< Special Clear code value */
+ 	uint16_t eoi_code;   /**< Special End of Information code value */
+ 
+ 	uint16_t table_size; /**< Next position in table to fill. */
+ 
+-	uint16_t output_code; /**< Code that has been partially output. */
+-	uint16_t output_left; /**< Number of values left for output_code. */
++	uint32_t output_pos;  /**< Stack position of values not yet output. */
++	uint32_t output_left; /**< Number of values not yet output. */
+ 
+ 	bool     has_transparency;     /**< Whether the image is opaque. */
+ 	uint8_t  transparency_idx;     /**< Index representing transparency. */
+@@ -92,8 +92,14 @@
+ 	/** LZW code table. Generated during decode. */
+ 	struct lzw_table_entry table[LZW_TABLE_ENTRY_MAX];
+ 
+-	/** Output value stack. */
+-	uint8_t stack_base[LZW_TABLE_ENTRY_MAX];
++	/**
++	 * Output value stack.
++	 *
++	 * We output up to LZW_TABLE_ENTRY_MAX values at a time. Records are
++	 * always written whole, so there must be space for the longest record
++	 * after that, and for the unused part of its last chunk.
++	 */
++	uint8_t stack_base[2 * LZW_TABLE_ENTRY_MAX + LZW_CHUNK];
+ };
+ 
+ /* Exported function, documented in lzw.h */
+@@ -222,24 +228,25 @@
+ /**
+  * Handle clear code.
+  *
+- * \param[in]   ctx       LZW reading context, updated.
++ * \param[in]   ctx       LZW decompression context, updated.
++ * \param[in]   input     LZW reading context, updated.
+  * \param[out]  code_out  Returns next code after a clear code.
+  * \return LZW_OK or error code.
+  */
+ static inline lzw_result lzw__handle_clear(
+ 		struct lzw_ctx *ctx,
++		struct lzw_read_ctx *restrict input,
+ 		uint16_t *code_out)
+ {
+ 	uint16_t code;
+ 
+ 	/* Reset table building context */
+ 	ctx->code_size = ctx->initial_code_size;
+-	ctx->code_max = (1 << ctx->initial_code_size) - 1;
+ 	ctx->table_size = ctx->eoi_code + 1;
+ 
+ 	/* There might be a sequence of clear codes, so process them all */
+ 	do {
+-		lzw_result res = lzw__read_code(&ctx->input,
++		lzw_result res = lzw__read_code(input,
+ 				ctx->code_size, &code);
+ 		if (res != LZW_OK) {
+ 			return res;
+@@ -285,27 +292,24 @@
+ 	ctx->clear_code = (1 << minimum_code_size) + 0;
+ 	ctx->eoi_code   = (1 << minimum_code_size) + 1;
+ 
+-	ctx->output_left = 0;
+-
+ 	/* Initialise the standard table entries */
+ 	for (uint16_t i = 0; i < ctx->clear_code; i++) {
+ 		table[i].first = i;
+-		table[i].value = i;
++		table[i].chunk[0] = i;
+ 		table[i].count = 1;
+ 	}
+ 
+-	res = lzw__handle_clear(ctx, &code);
++	res = lzw__handle_clear(ctx, &ctx->input, &code);
+ 	if (res != LZW_OK) {
+ 		return res;
+ 	}
+ 
+ 	/* Store details of this code as "previous code" to the context. */
+-	ctx->prev_code_first = ctx->table[code].first;
+-	ctx->prev_code_count = ctx->table[code].count;
+ 	ctx->prev_code = code;
+ 
+ 	/* Add code to context for immediate output. */
+-	ctx->output_code = code;
++	ctx->stack_base[0] = ctx->table[code].first;
++	ctx->output_pos = 0;
+ 	ctx->output_left = 1;
+ 
+ 	ctx->has_transparency = false;
+@@ -345,151 +349,148 @@
+ }
+ 
+ /**
+- * Create new table entry.
++ * Create new table entry, extending the record for an existing code.
+  *
+- * \param[in]  ctx   LZW reading context, updated.
+- * \param[in]  code  Last value code for new table entry.
++ * \param[in]  table      LZW code table, updated.
++ * \param[in]  size       Table offset of the new entry.
++ * \param[in]  prev_code  Code to extend the record of.
++ * \param[in]  value      Last value for new table entry.
+  */
+ static inline void lzw__table_add_entry(
+-		struct lzw_ctx *ctx,
+-		uint16_t code)
++		struct lzw_table_entry *table,
++		uint32_t size,
++		uint16_t prev_code,
++		uint8_t value)
+ {
+-	struct lzw_table_entry *entry = &ctx->table[ctx->table_size];
++	const struct lzw_table_entry *prev = &table[prev_code];
++	struct lzw_table_entry *entry = &table[size];
++	uint32_t used = prev->count % LZW_CHUNK;
+ 
+-	entry->value = code;
+-	entry->first = ctx->prev_code_first;
+-	entry->count = ctx->prev_code_count + 1;
+-	entry->extends = ctx->prev_code;
+-
+-	ctx->table_size++;
++	/* Start a new chunk if the last chunk of the previous code is full.
++	 * The values we copy in that case are never used. */
++	memcpy(entry->chunk, prev->chunk, LZW_CHUNK);
++	entry->chunk[used] = value;
++	entry->extends = (used == 0) ? prev_code : prev->extends;
++	entry->first = prev->first;
++	entry->count = prev->count + 1;
+ }
+ 
+-typedef uint32_t (*lzw_writer_fn)(
+-		struct lzw_ctx *ctx,
+-		void *restrict output_data,
+-		uint32_t output_length,
+-		uint32_t output_pos,
+-		uint16_t code,
+-		uint16_t left);
+-
+ /**
+- * Get the next LZW code and write its value(s) to output buffer.
++ * Write all the values for a code.
+  *
+- * \param[in]     ctx             LZW reading context, updated.
+- * \param[in]     write_fn        Function for writing pixels to output.
+- * \param[in]     output_data     Array to write output values into.
+- * \param[in]     output_length   Size of output array.
+- * \param[in,out] output_written  Number of values written. Updated on exit.
+- * \return LZW_OK on success, or appropriate error code otherwise.
+- */
+-static inline lzw_result lzw__decode(
+-		struct lzw_ctx    *ctx,
+-		lzw_writer_fn      write_fn,
+-		void     *restrict output_data,
+-		uint32_t           output_length,
+-		uint32_t *restrict output_written)
++ * This always writes whole chunks, so up to LZW_CHUNK - 1 values are written
++ * after the end of the record.
++ *
++ * \param[in]  table   LZW code table.
++ * \param[in]  code    LZW code to output values for.
++ * \param[in]  output  Where to write the values.
++ * \return Number of values in the record.
++ */
++static inline uint32_t lzw__write_record(
++		const struct lzw_table_entry *restrict table,
++		uint16_t code,
++		uint8_t *restrict output)
+ {
+-	lzw_result res;
+-	uint16_t code;
++	const struct lzw_table_entry *entry = &table[code];
++	uint32_t count = entry->count;
++	uint32_t pos = (count - 1) & ~(LZW_CHUNK - 1);
+ 
+-	/* Get a new code from the input */
+-	res = lzw__read_code(&ctx->input, ctx->code_size, &code);
+-	if (res != LZW_OK) {
+-		return res;
++	memcpy(output + pos, entry->chunk, LZW_CHUNK);
++	while (pos != 0) {
++		entry = &table[entry->extends];
++		pos -= LZW_CHUNK;
++		memcpy(output + pos, entry->chunk, LZW_CHUNK);
+ 	}
+ 
+-	/* Handle the new code */
+-	if (code == ctx->eoi_code) {
+-		/* Got End of Information code */
+-		return LZW_EOI_CODE;
+-
+-	} else if (code > ctx->table_size) {
+-		/* Code is invalid */
+-		return LZW_BAD_CODE;
+-
+-	} else if (code == ctx->clear_code) {
+-		res = lzw__handle_clear(ctx, &code);
+-		if (res != LZW_OK) {
+-			return res;
+-		}
+-
+-	} else if (ctx->table_size < LZW_TABLE_ENTRY_MAX) {
+-		uint16_t size = ctx->table_size;
+-		lzw__table_add_entry(ctx, (code < size) ?
+-				ctx->table[code].first :
+-				ctx->prev_code_first);
+-
+-		/* Ensure code size is increased, if needed. */
+-		if (size == ctx->code_max && ctx->code_size < LZW_CODE_MAX) {
+-			ctx->code_size++;
+-			ctx->code_max = (1 << ctx->code_size) - 1;
+-		}
+-	}
+-
+-	*output_written += write_fn(ctx,
+-			output_data, output_length, *output_written,
+-			code, ctx->table[code].count);
+-
+-	/* Store details of this code as "previous code" to the context. */
+-	ctx->prev_code_first = ctx->table[code].first;
+-	ctx->prev_code_count = ctx->table[code].count;
+-	ctx->prev_code = code;
+-
+-	return LZW_OK;
++	return count;
+ }
+ 
+ /**
+- * Write values for this code to the output stack.
++ * Fill the start of the output stack.
+  *
+- * If there isn't enough space in the output stack, this function will write
+- * the as many as it can into the output.  If `ctx->output_left > 0` after
+- * this call, then there is more data for this code left to output.  The code
+- * is stored to the context as `ctx->output_code`.
++ * Values that don't fit in `length` are kept on the stack for the next call.
+  *
+- * \param[in]  ctx           LZW reading context, updated.
+- * \param[in]  output_data   Array to write output values into.
+- * \param[in]  output_length length  Size of output array.
+- * \param[in]  output_used   Current position in output array.
+- * \param[in]  code          LZW code to output values for.
+- * \param[in]  left          Number of values remaining to output for this code.
+- * \return Number of pixel values written.
++ * \param[in]  ctx      LZW decompression context, updated.
++ * \param[in]  length   Number of values wanted, up to LZW_TABLE_ENTRY_MAX.
++ * \param[out] written  Returns the number of values on the stack.
++ * \return LZW_OK if there are `length` values, or appropriate error code.
+  */
+-static inline uint32_t lzw__write_fn(struct lzw_ctx *ctx,
+-		void *restrict output_data,
+-		uint32_t output_length,
+-		uint32_t output_used,
+-		uint16_t code,
+-		uint16_t left)
++static lzw_result lzw__fill_stack(
++		struct lzw_ctx *ctx,
++		uint32_t length,
++		uint32_t *restrict written)
+ {
+-	uint8_t *restrict output_pos = (uint8_t *)output_data + output_used;
+-	const struct lzw_table_entry * const table = ctx->table;
+-	uint32_t space = output_length - output_used;
+-	uint16_t count = left;
++	/* The compiler can't keep these in registers if we use the context
++	 * directly, since writing to the stack could change them. */
++	struct lzw_read_ctx input = ctx->input;
++	uint32_t table_size = ctx->table_size;
++	uint32_t prev_code = ctx->prev_code;
++	uint32_t code_size = ctx->code_size;
++	const uint32_t clear_code = ctx->clear_code;
+ 
+-	if (count > space) {
+-		left = count - space;
+-		count = space;
+-	} else {
+-		left = 0;
+-	}
++	struct lzw_table_entry *table = ctx->table;
++	uint32_t used = ctx->output_left;
++	lzw_result res = LZW_OK;
+ 
+-	ctx->output_code = code;
+-	ctx->output_left = left;
++	/* Output values left by the previous call first. */
++	memmove(ctx->stack_base, ctx->stack_base + ctx->output_pos, used);
+ 
+-	/* Skip over any values we don't have space for. */
+-	for (unsigned i = left; i != 0; i--) {
+-		const struct lzw_table_entry *entry = table + code;
+-		code = entry->extends;
+-	}
++	while (used < length) {
++		uint16_t code;
+ 
+-	output_pos += count;
+-	for (unsigned i = count; i != 0; i--) {
+-		const struct lzw_table_entry *entry = table + code;
+-		*--output_pos = entry->value;
+-		code = entry->extends;
++		/* Get a new code from the input */
++		res = lzw__read_code(&input, code_size, &code);
++		if (res != LZW_OK) {
++			break;
++		}
++
++		/* Handle the new code */
++		if (code > table_size) {
++			/* Code is invalid */
++			res = LZW_BAD_CODE;
++			break;
++
++		} else if (code - clear_code < 2) {
++			/* Clear, or End of Information, which follows it */
++			if (code != clear_code) {
++				res = LZW_EOI_CODE;
++				break;
++			}
++
++			res = lzw__handle_clear(ctx, &input, &code);
++			code_size = ctx->code_size;
++			table_size = ctx->table_size;
++			if (res != LZW_OK) {
++				break;
++			}
++
++		} else if (table_size < LZW_TABLE_ENTRY_MAX) {
++			lzw__table_add_entry(table, table_size, prev_code,
++					table[(code < table_size) ?
++					code : prev_code].first);
++
++			/* Ensure code size is increased, if needed. */
++			if (table_size == (1u << code_size) - 1 &&
++			    code_size < LZW_CODE_MAX) {
++				code_size++;
++			}
++			table_size++;
++		}
++
++		used += lzw__write_record(table, code, ctx->stack_base + used);
++		prev_code = code;
+ 	}
+ 
+-	return count;
++	ctx->input = input;
++	ctx->table_size = table_size;
++	ctx->prev_code = prev_code;
++	ctx->code_size = code_size;
++
++	*written = (used < length) ? used : length;
++	ctx->output_pos = *written;
++	ctx->output_left = used - *written;
++
++	return res;
+ }
+ 
+ /* Exported function, documented in lzw.h */
+@@ -497,90 +498,41 @@
+ 		const uint8_t *restrict *const restrict output_data,
+ 		uint32_t *restrict                      output_written)
+ {
+-	const uint32_t output_length = sizeof(ctx->stack_base);
+-
+-	*output_written = 0;
+ 	*output_data = ctx->stack_base;
+ 
+-	if (ctx->output_left != 0) {
+-		*output_written += lzw__write_fn(ctx,
+-				ctx->stack_base, output_length, *output_written,
+-				ctx->output_code, ctx->output_left);
+-	}
+-
+-	while (*output_written != output_length) {
+-		lzw_result res = lzw__decode(ctx, lzw__write_fn,
+-				ctx->stack_base, output_length, output_written);
+-		if (res != LZW_OK) {
+-			return res;
+-		}
+-	}
+-
+-	return LZW_OK;
++	return lzw__fill_stack(ctx, LZW_TABLE_ENTRY_MAX, output_written);
+ }
+ 
+ /**
+- * Write colour mapped values for this code to the output.
++ * Write colour mapped values to the output.
+  *
+- * If there isn't enough space in the output stack, this function will write
+- * the as many as it can into the output.  If `ctx->output_left > 0` after
+- * this call, then there is more data for this code left to output.  The code
+- * is stored to the context as `ctx->output_code`.
+- *
+- * \param[in]  ctx            LZW reading context, updated.
+- * \param[in]  output_data    Array to write output values into.
+- * \param[in]  output_length  Size of output array.
+- * \param[in]  output_used    Current position in output array.
+- * \param[in]  code           LZW code to output values for.
+- * \param[in]  left           Number of values remaining to output for code.
+- * \return Number of pixel values written.
++ * \param[in]  ctx     LZW reading context.
++ * \param[in]  output  Array to write colours into.
++ * \param[in]  count   Number of values to take from the output stack.
+  */
+-static inline uint32_t lzw__map_write_fn(struct lzw_ctx *ctx,
+-		void *restrict output_data,
+-		uint32_t output_length,
+-		uint32_t output_used,
+-		uint16_t code,
+-		uint16_t left)
++static inline void lzw__map_write(
++		const struct lzw_ctx *ctx,
++		uint32_t *restrict output,
++		uint32_t count)
+ {
+-	uint32_t *restrict output_pos = (uint32_t *)output_data + output_used;
+-	const struct lzw_table_entry * const table = ctx->table;
+-	uint32_t space = output_length - output_used;
+-	uint16_t count = left;
++	const uint32_t *restrict colour_map = ctx->colour_map;
++	const uint8_t *restrict value = ctx->stack_base;
+ 
+-	if (count > space) {
+-		left = count - space;
+-		count = space;
+-	} else {
+-		left = 0;
+-	}
++	if (ctx->has_transparency) {
++		const uint8_t transparency_idx = ctx->transparency_idx;
+ 
+-	ctx->output_code = code;
+-	ctx->output_left = left;
++		for (uint32_t i = 0; i < count; i++) {
++			uint32_t colour = colour_map[value[i]];
+ 
+-	for (unsigned i = left; i != 0; i--) {
+-		const struct lzw_table_entry *entry = table + code;
+-		code = entry->extends;
+-	}
+-
+-	output_pos += count;
+-	if (ctx->has_transparency) {
+-		for (unsigned i = count; i != 0; i--) {
+-			const struct lzw_table_entry *entry = table + code;
+-			--output_pos;
+-			if (entry->value != ctx->transparency_idx) {
+-				*output_pos = ctx->colour_map[entry->value];
+-			}
+-			code = entry->extends;
++			/* No branch, since it would be hard to predict. */
++			output[i] = (value[i] == transparency_idx) ?
++					output[i] : colour;
+ 		}
+ 	} else {
+-		for (unsigned i = count; i != 0; i--) {
+-			const struct lzw_table_entry *entry = table + code;
+-			*--output_pos = ctx->colour_map[entry->value];
+-			code = entry->extends;
++		for (uint32_t i = 0; i < count; i++) {
++			output[i] = colour_map[value[i]];
+ 		}
+ 	}
+-
+-	return count;
+ }
+ 
+ /* Exported function, documented in lzw.h */
+@@ -595,15 +547,18 @@
+ 		return LZW_NO_COLOUR;
+ 	}
+ 
+-	if (ctx->output_left != 0) {
+-		*output_written += lzw__map_write_fn(ctx,
+-				output_data, output_length, *output_written,
+-				ctx->output_code, ctx->output_left);
+-	}
+-
+ 	while (*output_written != output_length) {
+-		lzw_result res = lzw__decode(ctx, lzw__map_write_fn,
+-				output_data, output_length, output_written);
++		uint32_t length = output_length - *output_written;
++		uint32_t count;
++		lzw_result res;
++
++		if (length > LZW_TABLE_ENTRY_MAX) {
++			length = LZW_TABLE_ENTRY_MAX;
++		}
++
++		res = lzw__fill_stack(ctx, length, &count);
++		lzw__map_write(ctx, output_data + *output_written, count);
++		*output_written += count;
+ 		if (res != LZW_OK) {
+ 			return res;
+ 		}
