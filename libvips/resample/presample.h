@@ -77,6 +77,8 @@ void vips_reduceh_uchar_hwy(VipsPel *pout, VipsPel *pin,
 	double X, double hshrink);
 void vips_reducev_uchar_hwy(VipsPel *pout, VipsPel *pin,
 	int n, int ne, int lskip, const short *restrict k);
+void vips_reducev_ushort_hwy(VipsPel *pout, VipsPel *pin,
+	int n, int ne, int lskip, const short *restrict k, int sum_k);
 
 void vips_shrinkh_uchar_hwy(VipsPel *pout, VipsPel *pin,
 	int width, int hshrink, int bands);
