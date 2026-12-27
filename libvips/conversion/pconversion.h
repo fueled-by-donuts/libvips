@@ -66,6 +66,10 @@ typedef struct _VipsConversionClass {
 
 GType vips_conversion_get_type(void);
 
+void vips_premultiply_uchar_hwy(VipsPel *pout, VipsPel *pin,
+	int width, int bands, const float *restrict scale);
+void vips_cast_float_uchar_hwy(VipsPel *pout, VipsPel *pin, int ne);
+
 #ifdef __cplusplus
 }
 #endif /*__cplusplus*/

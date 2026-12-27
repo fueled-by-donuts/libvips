@@ -100,6 +100,7 @@
 #include <math.h>
 
 #include <vips/vips.h>
+#include <vips/vector.h>
 #include <vips/internal.h>
 #include <vips/debug.h>
 
@@ -456,6 +457,35 @@ vips_cast_gen(VipsRegion *out_region,
 	return 0;
 }
 
+#ifdef HAVE_HWY
+
+/* Cast float to uchar with a vector path.
+ */
+static int
+vips_cast_float_uchar_vector_gen(VipsRegion *out_region,
+	void *vseq, void *a, void *b, gboolean *stop)
+{
+	VipsRegion *ir = (VipsRegion *) vseq;
+	VipsRect *r = &out_region->valid;
+	int sz = VIPS_REGION_N_ELEMENTS(out_region);
+
+	if (vips_region_prepare(ir, r))
+		return -1;
+
+	VIPS_GATE_START("vips_cast_float_uchar_vector_gen: work");
+
+	for (int y = 0; y < r->height; y++)
+		vips_cast_float_uchar_hwy(
+			VIPS_REGION_ADDR(out_region, r->left, r->top + y),
+			VIPS_REGION_ADDR(ir, r->left, r->top + y),
+			sz);
+
+	VIPS_GATE_STOP("vips_cast_float_uchar_vector_gen: work");
+
+	return 0;
+}
+#endif /*HAVE_HWY*/
+
 static int
 vips_cast_build(VipsObject *object)
 {
@@ -465,6 +495,7 @@ vips_cast_build(VipsObject *object)
 		vips_object_local_array(object, 2);
 
 	VipsImage *in;
+	VipsGenerateFn generate;
 
 	if (VIPS_OBJECT_CLASS(vips_cast_parent_class)->build(object))
 		return -1;
@@ -499,8 +530,21 @@ vips_cast_build(VipsObject *object)
 
 	conversion->out->BandFmt = cast->format;
 
+#ifdef HAVE_HWY
+	if (in->BandFmt == VIPS_FORMAT_FLOAT &&
+		cast->format == VIPS_FORMAT_UCHAR &&
+		vips_vector_isenabled()) {
+		generate = vips_cast_float_uchar_vector_gen;
+		g_info("cast: using vector path");
+	}
+	else
+#endif /*HAVE_HWY*/
+		/* Default to the C path.
+		 */
+		generate = vips_cast_gen;
+
 	if (vips_image_generate(conversion->out,
-			vips_start_one, vips_cast_gen, vips_stop_one,
+			vips_start_one, generate, vips_stop_one,
 			in, cast))
 		return -1;
 
