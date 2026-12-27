@@ -1,0 +1,5 @@
+resize build/garden-797.gif 400 webp 2: 144.554 ms (10.0% of the run) -> 3.219 ms (0.2%), 44.4x (rounds 26.4-65.2), same output
+resize build/garden.gif 400 webp 2: 1.419 ms (0.1% of the run) -> 0.415 ms (0.0%), 3.3x (rounds 2.1-8.0), same output
+tiles time 128 16384 60: 3.350 ms (43.6% of the run) -> 0.343 ms (7.9%), 10.2x (rounds 6.7-10.7), same output
+tiles time 512 16384 20: 32.959 ms (85.8% of the run) -> 0.343 ms (7.0%), 95.1x (rounds 81.8-120.2), same output
+tiles time 2048 16384 8: 127.764 ms (90.7% of the run) -> 0.424 ms (3.6%), 308.7x (rounds 182.0-438.4), same output

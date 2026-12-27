@@ -1,0 +1,12 @@
+10000 tiles, old:   read 1: 286.2 ms  read 2: 1.2 ms  read 3: 1.0 ms  read 4: 0.9 ms
+10000 tiles, old:   read 1: 283.0 ms  read 2: 1.1 ms  read 3: 0.9 ms  read 4: 0.8 ms
+10000 tiles, old:   read 1: 285.2 ms  read 2: 1.0 ms  read 3: 0.9 ms  read 4: 0.8 ms
+10000 tiles, new:   read 1: 13.6 ms  read 2: 1.5 ms  read 3: 1.0 ms  read 4: 0.9 ms
+10000 tiles, new:   read 1: 12.8 ms  read 2: 1.4 ms  read 3: 1.0 ms  read 4: 0.8 ms
+10000 tiles, new:   read 1: 13.0 ms  read 2: 1.4 ms  read 3: 0.9 ms  read 4: 0.8 ms
+40000 tiles, old:   read 1: 9670.1 ms  read 2: 4.3 ms  read 3: 4.2 ms  read 4: 4.3 ms
+40000 tiles, old:   read 1: 9970.4 ms  read 2: 4.4 ms  read 3: 4.3 ms  read 4: 4.4 ms
+40000 tiles, old:   read 1: 9704.0 ms  read 2: 4.7 ms  read 3: 4.7 ms  read 4: 4.7 ms
+40000 tiles, new:   read 1: 52.5 ms  read 2: 6.9 ms  read 3: 6.5 ms  read 4: 6.3 ms
+40000 tiles, new:   read 1: 53.3 ms  read 2: 6.6 ms  read 3: 6.3 ms  read 4: 6.4 ms
+40000 tiles, new:   read 1: 52.6 ms  read 2: 6.7 ms  read 3: 6.6 ms  read 4: 6.6 ms

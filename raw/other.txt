@@ -1,0 +1,8 @@
+aldrin-1600-16bit.png -> 400px png: 72.88 ms -> 72.84 ms, 1.00x (rounds 0.94-1.04), same bytes
+aldrin-1600-16bit.png -> 400px png: 72.88 ms -> 72.93 ms, 1.00x (rounds 0.96-1.05), same bytes
+aldrin-1600-16bit.png -> 400px webp: 75.94 ms -> 76.22 ms, 1.00x (rounds 0.91-1.06), same bytes
+aldrin-1600-16bit.png -> 400px webp: 75.94 ms -> 75.48 ms, 1.01x (rounds 0.95-1.10), same bytes
+kodim23.png -> 400px webp: 24.54 ms -> 24.37 ms, 1.01x (rounds 0.97-1.13), same bytes
+kodim23.png -> 400px webp: 24.54 ms -> 24.41 ms, 1.01x (rounds 0.96-1.09), same bytes
+aldrin.jpg -> 400px jpeg: 55.09 ms -> 55.34 ms, 1.00x (rounds 0.94-1.06), same bytes
+aldrin.jpg -> 400px jpeg: 55.09 ms -> 54.96 ms, 1.00x (rounds 0.94-1.07), same bytes

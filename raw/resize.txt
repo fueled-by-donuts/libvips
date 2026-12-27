@@ -1,0 +1,3 @@
+garden-797.gif -> 400px webp: 1449.63 ms -> 1269.54 ms, 1.14x (rounds 0.99-1.38), same bytes
+garden-797.gif -> 100px webp: 387.03 ms -> 287.33 ms, 1.34x (rounds 1.10-1.48), same bytes
+garden.gif -> 400px webp: 1036.15 ms -> 1034.49 ms, 1.00x (rounds 0.90-1.06), same bytes
