@@ -1,0 +1,2 @@
+AVX2 SSE4 SSSE3 
+reducev calls 60000, reduceh calls 50457, elements 45809208, largest sum|k| 6356 (overflow at 32767), all equal

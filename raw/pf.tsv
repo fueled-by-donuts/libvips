@@ -1,0 +1,96 @@
+part reducev ushort 1200 1200 3 2 60	0	old	11.1294	88.09	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	0	new	1.4270	47.07	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	1	new	1.4192	41.18	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	1	old	12.1596	88.87	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	2	old	11.1134	87.70	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	2	new	1.3925	43.93	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	3	new	1.3892	43.63	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	3	old	11.3748	89.08	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	4	old	11.1121	87.91	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	4	new	1.4044	41.93	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	5	new	1.6049	46.59	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	5	old	11.4257	88.93	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	6	old	11.2121	88.32	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	6	new	1.3993	43.87	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	7	new	1.4234	45.60	ea54ca7b591b4c36
+part reducev ushort 1200 1200 3 2 60	7	old	11.9453	88.26	ea54ca7b591b4c36
+part reducev ushort 1200 1200 4 2 40	0	old	15.2650	88.68	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	0	new	1.9434	43.90	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	1	new	1.9120	44.30	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	1	old	15.3392	88.89	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	2	old	15.2086	89.12	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	2	new	1.9605	41.90	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	3	new	1.8939	45.21	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	3	old	15.2809	88.35	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	4	old	15.3254	88.85	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	4	new	1.9155	38.71	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	5	new	1.9077	42.78	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	5	old	15.2257	89.00	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	6	old	15.4002	88.47	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	6	new	2.0303	42.75	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	7	new	2.1856	45.11	19d4d176a112d35e
+part reducev ushort 1200 1200 4 2 40	7	old	15.2551	88.71	19d4d176a112d35e
+part reduceh ushort 1200 1200 3 2 60	0	old	14.6165	88.10	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	0	new	3.0559	55.31	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	1	new	3.1623	51.92	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	1	old	14.6583	87.69	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	2	old	14.6063	87.89	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	2	new	3.1976	55.70	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	3	new	2.9855	57.26	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	3	old	15.2465	88.35	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	4	old	17.9686	87.49	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	4	new	3.2214	57.34	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	5	new	3.1574	56.42	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	5	old	14.5991	88.05	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	6	old	14.7764	87.81	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	6	new	2.9755	54.60	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	7	new	2.9460	54.85	8a017dd6020ef21c
+part reduceh ushort 1200 1200 3 2 60	7	old	14.6485	87.33	8a017dd6020ef21c
+part reduceh ushort 1200 1200 4 2 60	0	old	20.3981	88.57	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	0	new	5.7856	52.49	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	1	new	3.2321	50.22	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	1	old	22.9454	89.20	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	2	old	20.1482	88.96	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	2	new	3.2949	48.55	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	3	new	3.1817	53.08	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	3	old	22.9537	88.85	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	4	old	20.3358	88.42	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	4	new	3.5128	50.95	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	5	new	3.2216	51.52	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	5	old	21.5624	89.23	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	6	old	20.1578	88.92	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	6	new	3.2927	50.57	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	7	new	3.1803	51.95	817695d84ed1bb4c
+part reduceh ushort 1200 1200 4 2 60	7	old	20.1655	89.31	817695d84ed1bb4c
+part reduceh ushort 1200 1200 1 2 150	0	old	5.8389	87.56	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	0	new	1.4949	62.26	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	1	new	1.4893	59.53	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	1	old	5.8062	87.89	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	2	old	6.2198	86.08	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	2	new	1.4914	62.08	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	3	new	1.4912	62.08	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	3	old	5.9572	87.83	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	4	old	6.1067	87.27	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	4	new	1.4976	61.57	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	5	new	1.4925	61.72	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	5	old	6.0015	88.67	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	6	old	5.8284	87.58	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	6	new	1.5022	61.37	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	7	new	1.4994	62.18	9996e3cc5b28da17
+part reduceh ushort 1200 1200 1 2 150	7	old	5.9319	87.13	9996e3cc5b28da17
+resize img/aldrin-1600-16bit.png 400 png 12	0	old	85.043	28.91	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	0	new	62.130	3.08	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	1	new	60.174	3.03	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	1	old	83.360	29.51	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	2	old	88.152	29.06	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	2	new	75.355	3.79	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	3	new	59.634	3.43	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	3	old	87.404	29.67	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	4	old	82.878	29.74	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	4	new	72.378	4.07	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	5	new	59.946	3.54	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	5	old	83.656	29.81	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	6	old	83.701	29.35	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	6	new	61.740	3.23	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	7	new	60.152	3.28	062b5f8b3093864e
+resize img/aldrin-1600-16bit.png 400 png 12	7	old	83.090	29.78	062b5f8b3093864e

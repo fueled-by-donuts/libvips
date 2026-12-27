@@ -1,0 +1,5 @@
+all targets: 30000 cases, vector 1 targets 0x4a00, 0 of 10 seeds differ
+without 0x4000: 6000 cases, vector 1 targets 0xa00, 0 of 2 seeds differ
+without 0x200: 6000 cases, vector 1 targets 0x4800, 0 of 2 seeds differ
+without 0x4800: 6000 cases, vector 1 targets 0x200, 0 of 2 seeds differ
+VIPS_NOVECTOR: 6000 cases, vector 0 targets 0x4a00, 0 of 2 seeds differ

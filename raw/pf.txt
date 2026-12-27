@@ -1,0 +1,6 @@
+part reducev ushort 1200 1200 3 2 60: 10.018 ms (88.3% of the run) -> 0.613 ms (43.9%), 16.2x (rounds 13.6-18.5), same output
+part reducev ushort 1200 1200 4 2 40: 13.552 ms (88.8% of the run) -> 0.850 ms (43.3%), 16.0x (rounds 13.7-18.4), same output
+part reduceh ushort 1200 1200 3 2 60: 12.866 ms (87.8% of the run) -> 1.700 ms (55.5%), 7.9x (rounds 7.2-8.5), same output
+part reduceh ushort 1200 1200 4 2 60: 18.038 ms (88.9% of the run) -> 1.662 ms (51.2%), 11.1x (rounds 5.9-12.6), same output
+part reduceh ushort 1200 1200 1 2 150: 5.200 ms (87.6% of the run) -> 0.924 ms (61.9%), 5.7x (rounds 5.5-5.8), same output
+resize img/aldrin-1600-16bit.png 400 png 12: 24.696 ms (29.6% of the run) -> 2.020 ms (3.4%), 12.4x (rounds 8.4-13.5), same output
