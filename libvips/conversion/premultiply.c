@@ -53,6 +53,7 @@
 #include <math.h>
 
 #include <vips/vips.h>
+#include <vips/vector.h>
 #include <vips/internal.h>
 #include <vips/debug.h>
 
@@ -64,6 +65,11 @@ typedef struct _VipsPremultiply {
 	VipsImage *in;
 
 	double max_alpha;
+
+	/* If we have a vector path, the scale to apply to each of four bands
+	 * for every possible uchar alpha.
+	 */
+	float *scale;
 
 } VipsPremultiply;
 
@@ -148,7 +154,13 @@ vips_premultiply_gen(VipsRegion *out_region,
 
 		switch (im->BandFmt) {
 		case VIPS_FORMAT_UCHAR:
-			PRE(unsigned char, float);
+#ifdef HAVE_HWY
+			if (premultiply->scale)
+				vips_premultiply_uchar_hwy(out, in,
+					width, bands, premultiply->scale);
+			else
+#endif /*HAVE_HWY*/
+				PRE(unsigned char, float);
 			break;
 
 		case VIPS_FORMAT_CHAR:
@@ -230,6 +242,30 @@ vips_premultiply_build(VipsObject *object)
 		conversion->out->BandFmt = VIPS_FORMAT_DOUBLE;
 	else
 		conversion->out->BandFmt = VIPS_FORMAT_FLOAT;
+
+#ifdef HAVE_HWY
+	if (in->BandFmt == VIPS_FORMAT_UCHAR &&
+		(in->Bands == 2 || in->Bands == 4) &&
+		vips_vector_isenabled()) {
+		if (!(premultiply->scale = VIPS_ARRAY(object, 256 * 4, float)))
+			return -1;
+
+		/* Alpha itself is not scaled.
+		 */
+		for (int i = 0; i < 256; i++) {
+			unsigned char alpha = i;
+			unsigned char clip_alpha =
+				VIPS_CLIP(0, alpha, premultiply->max_alpha);
+			float nalpha = (float) clip_alpha / premultiply->max_alpha;
+
+			for (int j = 0; j < 3; j++)
+				premultiply->scale[i * 4 + j] = nalpha;
+			premultiply->scale[i * 4 + 3] = 1.0;
+		}
+
+		g_info("premultiply: using vector path");
+	}
+#endif /*HAVE_HWY*/
 
 	if (vips_image_generate(conversion->out,
 			vips_start_one, vips_premultiply_gen, vips_stop_one,
