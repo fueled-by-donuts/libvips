@@ -25,6 +25,7 @@ for file in $in/*.icm; do
   echo "static VipsProfileFallback $profile_name = {" >> $out
   echo -e "\t\"$base\"," >> $out
   echo -e "\t$(stat --format=%s $file)," >> $out
+  echo -e "\t$(pigz -c -z -11 $file | wc -c)," >> $out
   echo -e "\t{" >> $out
   pigz -c -z -11 $file | hexdump -v -e '" 0x" 1/1 "%02X,"' | fmt >> $out
   echo -e "\t}" >> $out

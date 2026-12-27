@@ -77,7 +77,7 @@ vips_profile_fallback_get(const char *name, size_t *length)
 				G_ZLIB_COMPRESSOR_FORMAT_ZLIB));
 
 			res = g_converter_convert(converter,
-				fallback->data, fallback->length,
+				fallback->data, fallback->compressed_length,
 				data, fallback->length,
 				G_CONVERTER_INPUT_AT_END,
 				&bytes_read, &bytes_written, NULL);
